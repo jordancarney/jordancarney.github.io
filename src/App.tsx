@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { siteConfig } from '@/content/site'
 import { Linkedin, Mail } from 'lucide-react'
 
-const ctaButtonClass = 'cta-hyperspace w-full justify-center rounded-md text-base'
+const ctaButtonClass = 'cta-hyperspace w-full text-base'
 const externalLinkProps = {
   target: '_blank',
   rel: 'noreferrer noopener',

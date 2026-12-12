@@ -69,8 +69,7 @@ export function HyperspaceBackground() {
       canvas.width = Math.max(1, Math.floor(width * dpr))
       canvas.height = Math.max(1, Math.floor(height * dpr))
 
-      context.setTransform(1, 0, 0, 1, 0, 0)
-      context.scale(dpr, dpr)
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
 
       const starCount = Math.max(
         STARFIELD.minimumStars,
@@ -108,11 +107,6 @@ export function HyperspaceBackground() {
       for (const star of stars) {
         const sx = centerX + star.x * width * 0.46
         const sy = centerY + star.y * height * 0.46
-
-        if (sx < 0 || sx > width || sy < 0 || sy > height) {
-          resetStar(star, true)
-          continue
-        }
 
         context.beginPath()
         context.fillStyle = `rgba(186, 230, 253, ${star.shimmer})`
@@ -192,20 +186,16 @@ export function HyperspaceBackground() {
       }
     }
 
-    const onPageShow = () => {
-      redrawReducedMotionFrame()
-    }
-
     resize()
     window.addEventListener('resize', onResize)
     document.addEventListener('visibilitychange', onVisibilityChange)
-    window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('pageshow', redrawReducedMotionFrame)
     mediaQuery.addEventListener('change', onMotionChange)
 
     if (reducedMotion) {
       redrawReducedMotionFrame()
       // Force one more paint after layout settles to avoid first-load blank frames.
-      window.requestAnimationFrame(redrawReducedMotionFrame)
+      rafId = window.requestAnimationFrame(redrawReducedMotionFrame)
     } else {
       rafId = window.requestAnimationFrame(animate)
     }
@@ -214,7 +204,7 @@ export function HyperspaceBackground() {
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('pageshow', redrawReducedMotionFrame)
       mediaQuery.removeEventListener('change', onMotionChange)
     }
   }, [])

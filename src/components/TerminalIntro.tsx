@@ -5,30 +5,21 @@ interface TerminalIntroProps {
   typingSpeedMs?: number
 }
 
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function TerminalIntro({ text, typingSpeedMs = 80 }: TerminalIntroProps) {
-  const prefersReducedMotionOnLoad =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [displayedText, setDisplayedText] = useState(() =>
-    prefersReducedMotionOnLoad ? text : ''
-  )
-  const [isComplete, setIsComplete] = useState(() => prefersReducedMotionOnLoad || !text)
+  const [displayedText, setDisplayedText] = useState(() => (prefersReducedMotion() ? text : ''))
+  const isComplete = displayedText.length >= text.length
 
   useEffect(() => {
-    if (!text) {
-      setDisplayedText('')
-      setIsComplete(true)
-      return
-    }
-
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mediaQuery.matches) {
+    if (!text || prefersReducedMotion()) {
       setDisplayedText(text)
-      setIsComplete(true)
       return
     }
 
     setDisplayedText('')
-    setIsComplete(false)
 
     let index = 0
     const timerId = window.setInterval(() => {
@@ -37,13 +28,10 @@ export function TerminalIntro({ text, typingSpeedMs = 80 }: TerminalIntroProps) 
 
       if (index >= text.length) {
         window.clearInterval(timerId)
-        setIsComplete(true)
       }
     }, typingSpeedMs)
 
-    return () => {
-      window.clearInterval(timerId)
-    }
+    return () => window.clearInterval(timerId)
   }, [text, typingSpeedMs])
 
   return (
@@ -51,9 +39,9 @@ export function TerminalIntro({ text, typingSpeedMs = 80 }: TerminalIntroProps) 
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {displayedText}
-        {!isComplete ? (
+        {!isComplete && (
           <span className="ml-1 inline-block h-8 w-2 animate-pulse bg-emerald-400 align-middle sm:h-10" />
-        ) : null}
+        )}
       </span>
     </p>
   )
